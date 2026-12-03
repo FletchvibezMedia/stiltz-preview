@@ -7,6 +7,31 @@ const origin = 'https://stiltzofflorida.com';
 const rescueOrigin = 'https://stiltz-florida-rescue-replica.carolina-qua-8173.chatgpt.site';
 const projectPath = '/stiltz-preview/';
 
+// Load Heather's published container on the public site only, so local layout
+// checks and GitHub preview visits never pollute the production GA4 property.
+const googleTagManagerSnippet = `<!-- Google Tag Manager -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+if (location.hostname === 'stiltzofflorida.com' || location.hostname === 'www.stiltzofflorida.com') {
+  gtag('js', new Date());
+  (function(d){
+    var tag = d.createElement('script');
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-K5QSJ98J';
+    d.head.appendChild(tag);
+  })(document);
+}
+</script>
+<!-- End Google Tag Manager -->`;
+
+function installGoogleTagManager(html) {
+  if (html.includes('GTM-K5QSJ98J')) return html;
+  if (!/<head(?:\s[^>]*)?>/i.test(html)) throw new Error('Missing document head for Tag Manager');
+  return html.replace(/<head(?:\s[^>]*)?>/i, (head) => head + '\n' + googleTagManagerSnippet + '\n');
+}
+
+
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -358,7 +383,7 @@ for (const file of walk(output).filter((file) => file.endsWith('index.html'))) {
   html = html.replace('<main ', '<main data-design-page="'+(route === '/' ? 'home' : route.split('/').filter(Boolean).join('-'))+'" ');
   html = html.replace('</head>', `<link rel="stylesheet" href="desktop-panels.css?v=desktop-panels-v8">\n<script src="desktop-shell.js?v=desktop-shell-v1" defer></script>\n</head>`);
   html = html.replace('</head>', `<link rel="canonical" href="${canonical}">\n</head>`);
-  fs.writeFileSync(file, html);
+  fs.writeFileSync(file, installGoogleTagManager(html));
 }
 
 const lastmod = new Date().toISOString().slice(0, 10);
@@ -375,7 +400,7 @@ const notFoundHtml = [
   '<body><main class="wrap"><p class="code">404</p><h1>That page is not here.</h1><p>The address may have changed, or the page no longer exists. Visit Stiltz of Florida to explore current home-elevator information.</p><a href="/">Back to Stiltz of Florida</a></main></body></html>',
   ''
 ].join('\n');
-fs.writeFileSync(path.join(output, '404.html'), notFoundHtml);
+fs.writeFileSync(path.join(output, '404.html'), installGoogleTagManager(notFoundHtml));
 fs.writeFileSync(path.join(output, 'CNAME'), 'stiltzofflorida.com\n');
 fs.writeFileSync(path.join(output, '.nojekyll'), '');
 console.log(JSON.stringify({ output, pages: routes.length }, null, 2));
