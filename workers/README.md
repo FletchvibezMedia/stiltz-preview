@@ -8,7 +8,7 @@ Before enabling the production frontend:
 
 1. In the existing Cloudflare account, inspect the current Worker and Email
    Service configuration. Preserve existing domain mail records and services.
-2. Onboard `stiltzofflorida.com` as an Email Sending domain if necessary. Verify
+2. Onboard `forms.stiltzofflorida.com` as an Email Sending domain if necessary. Verify
    `heather@stiltzfl.com` as a destination if the account's plan requires it.
    This does not require replacing the domain's inbound MX records.
 3. Deploy `stiltz-form-handler.js` with the `EMAIL` send binding restricted to

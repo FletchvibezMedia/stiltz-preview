@@ -1,10 +1,10 @@
 /** Direct website inquiry delivery. Recipient is fixed to Heather; never corporate.
  * Deploy with workers/wrangler.jsonc after configuring Cloudflare Email Sending
- * for stiltzofflorida.com and verifying the destination if required by the plan.
+ * for forms.stiltzofflorida.com and verifying the destination if required by the plan.
  */
 const ORIGINS = new Set(['https://stiltzofflorida.com', 'https://www.stiltzofflorida.com']);
 const RECIPIENT = 'heather@stiltzfl.com';
-const SENDER = 'forms@stiltzofflorida.com';
+const SENDER = 'inquiries@forms.stiltzofflorida.com';
 const recentRequests = new Map();
 const MAX_BODY = 16000;
 
