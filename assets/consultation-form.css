@@ -1,0 +1,17 @@
+@layer desktop-restoration {
+  html body main .consultation-form-status {
+    width:100%!important;
+    margin:18px 0 0!important;
+    padding:16px 18px!important;
+    border:1px solid #aebfba!important;
+    border-radius:16px!important;
+    background:#e7efec!important;
+    color:#383d3f!important;
+    font-size:16px!important;
+    line-height:1.5!important;
+  }
+  html body main .consultation-form-status[data-state="error"] { background:#faeadb!important; }
+  html body main .consultation-form-status[hidden],
+  html body main .consultation-honeypot[hidden] { display:none!important; }
+  html body main form[data-consultation-form] button[disabled] { cursor:wait!important; }
+}

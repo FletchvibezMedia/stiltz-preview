@@ -1,0 +1,13 @@
+{
+  "name": "stiltz-form-handler",
+  "main": "stiltz-form-handler.js",
+  "compatibility_date": "2026-12-03",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "stiltzofflorida.com/api/consultation*", "zone_name": "stiltzofflorida.com" },
+    { "pattern": "www.stiltzofflorida.com/api/consultation*", "zone_name": "stiltzofflorida.com" }
+  ],
+  "send_email": [
+    { "name": "EMAIL", "destination_address": "heather@stiltzfl.com" }
+  ]
+}

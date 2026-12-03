@@ -1,106 +1,72 @@
-/**
- * Stiltz of Florida consultation-form endpoint.
- *
- * Cloudflare dashboard setup required after pasting this code:
- *   1. Add a Send Email binding named EMAIL.
- *   2. Restrict it to destination heather@stiltzfl.com.
- *   3. Verify/onboard stiltzofflorida.com as a sender domain, then use
- *      forms@stiltzofflorida.com below (or change FORM_SENDER).
- *
- * Do not add Email Routing or replace MX records solely for this Worker.
+/** Direct website inquiry delivery. Recipient is fixed to Heather; never corporate.
+ * Deploy with workers/wrangler.jsonc after configuring Cloudflare Email Sending
+ * for stiltzofflorida.com and verifying the destination if required by the plan.
  */
-const ALLOWED_ORIGINS = new Set([
-  "https://stiltzofflorida.com",
-  "https://www.stiltzofflorida.com",
-  "https://fletchvibezmedia.github.io",
-]);
+const ORIGINS = new Set(['https://stiltzofflorida.com', 'https://www.stiltzofflorida.com']);
+const RECIPIENT = 'heather@stiltzfl.com';
+const SENDER = 'forms@stiltzofflorida.com';
+const recentRequests = new Map();
+const MAX_BODY = 16000;
 
-const FORM_SENDER = "forms@stiltzofflorida.com";
-const FORM_RECIPIENT = "heather@stiltzfl.com";
-
-function corsHeaders(origin) {
-  const headers = new Headers({
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
-    "Access-Control-Max-Age": "86400",
-    "Vary": "Origin",
-  });
-  if (ALLOWED_ORIGINS.has(origin)) headers.set("Access-Control-Allow-Origin", origin);
-  return headers;
+function headers(origin) {
+  const h = new Headers({ 'Cache-Control': 'no-store', 'Vary': 'Origin',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Accept' });
+  if (ORIGINS.has(origin)) h.set('Access-Control-Allow-Origin', origin);
+  return h;
 }
-
-function json(body, status = 200, origin = "") {
-  const headers = corsHeaders(origin);
-  headers.set("Content-Type", "application/json; charset=utf-8");
-  return new Response(JSON.stringify(body), { status, headers });
+function json(body, status, origin) {
+  const h = headers(origin);h.set('Content-Type', 'application/json; charset=utf-8');
+  return new Response(JSON.stringify(body), { status, headers:h });
 }
+const clean = (value, limit) => typeof value === 'string' ? value.trim().slice(0,limit) : '';
+const escape = value => String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-function clean(value, limit = 2000) {
-  return String(value ?? "").trim().replace(/[<>]/g, "").slice(0, limit);
-}
-
-function htmlEscape(value) {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+function answer(request, body, status, origin) {
+  if ((request.headers.get('Content-Type') || '').includes('application/json')) return json(body,status,origin);
+  const h=headers(origin);h.set('Content-Type','text/html; charset=utf-8');
+  const title=body.ok?'Thank you — your request has been sent.':'We could not send your request.';
+  const copy=body.ok?'Our Stiltz of Florida team will contact you soon.':body.error;
+  return new Response('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+'</title><style>body{font:18px/1.5 Arial,sans-serif;color:#383d3f;background:#f3ddc5;padding:32px}main{max-width:650px;margin:8vh auto;padding:32px;border-radius:24px;background:#fff}a{color:#383d3f}</style></head><body><main><h1>'+escape(title)+'</h1><p>'+escape(copy)+'</p><p><a href="/contact-us/">Return to Stiltz of Florida</a></p><p><a href="tel:8773613381">877-361-3381</a></p></main></body></html>',{status,headers:h});
 }
 
 export default {
   async fetch(request, env) {
-    const origin = request.headers.get("Origin") || "";
-
-    if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: corsHeaders(origin) });
-    }
-    if (request.method === "GET") return json({ ok: true, service: "stiltz-form-handler" }, 200, origin);
-    if (request.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405, origin);
-    if (!ALLOWED_ORIGINS.has(origin)) return json({ ok: false, error: "Origin not allowed" }, 403, origin);
-
+    const origin=request.headers.get('Origin')||'';
+    if (request.method==='GET') return json({ok:true,service:'stiltz-form-handler',configured:typeof env.EMAIL?.send==='function'},200,origin);
+    if (!ORIGINS.has(origin)) return json({ok:false,error:'Origin not allowed'},403,origin);
+    if (request.method==='OPTIONS') return new Response(null,{status:204,headers:headers(origin)});
+    if (request.method!=='POST') return json({ok:false,error:'Method not allowed'},405,origin);
+    if (Number(request.headers.get('Content-Length'))>MAX_BODY) return answer(request,{ok:false,error:'Your request is too long.'},413,origin);
+    const type=request.headers.get('Content-Type')||'';
+    if (!type.includes('application/json')&&!type.includes('application/x-www-form-urlencoded')&&!type.includes('multipart/form-data')) return json({ok:false,error:'Unsupported form format'},415,origin);
     let payload;
     try {
-      payload = await request.json();
-    } catch {
-      return json({ ok: false, error: "Invalid form data" }, 400, origin);
+      const text=await request.text();if(text.length>MAX_BODY) return answer(request,{ok:false,error:'Your request is too long.'},413,origin);
+      if(type.includes('application/json'))payload=JSON.parse(text);
+      else if(type.includes('application/x-www-form-urlencoded'))payload=Object.fromEntries(new URLSearchParams(text));
+      else payload=Object.fromEntries(await new Response(text,{headers:{'Content-Type':type}}).formData());
+      if(!payload||typeof payload!=='object'||Array.isArray(payload))throw new Error('Invalid payload');
+    }catch{return answer(request,{ok:false,error:'Please check your details and try again.'},400,origin);}
+    if(clean(payload.website,200))return answer(request,{ok:true},200,origin);
+    const name=clean(payload.name,160).replace(/[\r\n]+/g,' '),email=clean(payload.email,254).toLowerCase();
+    const phone=clean(payload.phone,80),address=clean(payload.address,500),message=clean(payload.message,4000);
+    if(!name||!phone||!address||!message||!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return answer(request,{ok:false,error:'Please provide your name, phone, valid email, home address and message.'},400,origin);
+    const now=Date.now(),ip=request.headers.get('CF-Connecting-IP');
+    if(ip){
+      if(recentRequests.size>5000)for(const [key,value] of recentRequests)if(now-value.start>60000)recentRequests.delete(key);
+      const rate=recentRequests.get(ip);
+      if(rate&&now-rate.start<60000){if(rate.count>=5)return answer(request,{ok:false,error:'Please wait a minute before trying again.'},429,origin);rate.count++;}
+      else recentRequests.set(ip,{start:now,count:1});
     }
-
-    if (clean(payload.website, 200)) return json({ ok: true }, 200, origin); // honeypot
-    const name = clean(payload.name || payload.fullName || payload["full-name"], 160);
-    const email = clean(payload.email, 254).toLowerCase();
-    const phone = clean(payload.phone || payload.telephone, 80);
-    const message = clean(payload.message || payload.comments || payload.notes, 4000);
-
-    if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return json({ ok: false, error: "Please provide your name and a valid email address." }, 400, origin);
-    }
-
-    const fields = Object.entries(payload)
-      .filter(([key, value]) => !["website", "name", "fullName", "full-name", "email", "phone", "telephone", "message", "comments", "notes"].includes(key) && clean(value, 1000))
-      .map(([key, value]) => [clean(key, 100), clean(value, 1000)])
-      .slice(0, 20);
-
-    const textLines = [
-      "New Stiltz of Florida consultation request",
-      "",
-      "Name: " + name,
-      "Email: " + email,
-      phone ? "Phone: " + phone : "",
-      message ? "Message: " + message : "",
-      ...fields.map(([key, value]) => key.replace(/[-_]/g, " ") + ": " + value),
-    ].filter(Boolean);
-
-    const htmlRows = textLines.map((line) => "<p>" + htmlEscape(line) + "</p>").join("");
-
+    if(typeof env.EMAIL?.send!=='function')return answer(request,{ok:false,error:'Delivery is temporarily unavailable. Please call 877-361-3381.'},503,origin);
+    const model=clean(payload.model,160),timeline=clean(payload.timeline,160);
+    const lines=['New Stiltz of Florida consultation request','', 'Name: '+name,'Email: '+email,'Phone: '+phone,'Home address: '+address,
+      model?'Interested in: '+model:'',timeline?'Ideal timeline: '+timeline:'','', 'Message:',message].filter((line,index)=>line||index===1);
     try {
-      await env.EMAIL.send({
-        to: FORM_RECIPIENT,
-        from: { email: FORM_SENDER, name: "Stiltz of Florida Website" },
-        replyTo: { email, name },
-        subject: "New consultation request — " + name,
-        text: textLines.join("\n"),
-        html: htmlRows,
-      });
-      return json({ ok: true }, 200, origin);
-    } catch (error) {
-      console.error("Form email delivery failed", error?.code, error?.message);
-      return json({ ok: false, error: "We could not send your request. Please call us instead." }, 502, origin);
-    }
+      const result=await env.EMAIL.send({to:RECIPIENT,from:{email:SENDER,name:'Stiltz of Florida Website'},replyTo:{email,name},
+        subject:'New consultation request — '+name,text:lines.join('\n'),html:lines.map(line=>'<p>'+escape(line)+'</p>').join('')});
+      if(!result?.messageId)throw new Error('No delivery acceptance ID');
+      return answer(request,{ok:true},200,origin);
+    }catch(error){console.error('Consultation delivery failed',error?.code||'EMAIL_SEND_FAILED');return answer(request,{ok:false,error:'Your request could not be sent. Please try again or call 877-361-3381.'},502,origin);}
   },
 };

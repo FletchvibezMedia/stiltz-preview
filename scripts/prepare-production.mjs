@@ -91,6 +91,8 @@ const approvedAssetOverrides = [
   ['assets/desktop-shell.js', 'desktop-shell.js'],
   ['assets/native-social-gallery.css', 'native-social-gallery.css'],
   ['assets/native-social-gallery.js', 'native-social-gallery.js'],
+  ['assets/consultation-form.js', 'consultation-form.js'],
+  ['assets/consultation-form.css', 'consultation-form.css'],
   ['assets/team/bill-bell.jpg', 'images/team/current/bill-bell.jpg'],
   ['assets/team/todd-sutton.jpg', 'images/team/current/todd-sutton.jpg'],
   ['assets/duo-alta/duo-alta-thru-car-straight.jpg', 'images/models/duo-alta/professional-02.jpg'],
@@ -157,6 +159,13 @@ const runtimePatch = '<script>(function(){if(!location.hostname.endsWith("github
 const navigationFile = path.join(output, 'static-navigation.js');
 if (fs.existsSync(navigationFile)) {
   let navigation = fs.readFileSync(navigationFile, 'utf8');
+  // Replace the rescue export's mailto-only form flow with direct delivery.
+  const fallbackStart = navigation.indexOf('function enableConsultationEmailFallback() {');
+  const fallbackEnd = navigation.indexOf("\ndocument.addEventListener('DOMContentLoaded'", fallbackStart);
+  if (fallbackStart < 0 || fallbackEnd < 0) throw new Error('Consultation fallback anchor changed');
+  navigation = navigation.slice(0, fallbackStart) + navigation.slice(fallbackEnd);
+  navigation = navigation.replace('  enableConsultationEmailFallback();', '');
+
   navigation = navigation.replaceAll("'duo-gallery-07.jpg'", "'professional-02.jpg'");
   navigation = navigation.replace(
     "['Trio Alta 3-Story', '/trio-alta-three-story/'], ['Lift finishes', '/lift-finishes/'],",
@@ -353,6 +362,15 @@ for (const file of walk(output).filter((file) => file.endsWith('index.html'))) {
       html = html.replace(caption, (_match, start, end) => start + title + end);
     }
   }
+  if (['/contact-us/', '/request-consultation/'].includes(route)) {
+    const formTag = '<form aria-label="Request a Stiltz consultation">';
+    if (!html.includes(formTag)) throw new Error('Missing consultation form: ' + route);
+    html = html.replace(formTag, '<form aria-label="Request a Stiltz consultation" data-consultation-form method="post" action="/api/consultation"><div class="consultation-honeypot" hidden aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>');
+    html = html.replace('Create consultation email', 'Submit');
+    html = html.replace('Your completed request opens as a ready-to-send email addressed directly to Heather, with the details below included.', 'Submit your request here and our Stiltz of Florida team will contact you.');
+    html = html.replace('</form>', '<p class="consultation-form-status" role="status" aria-live="polite" tabindex="-1" hidden></p></form>');
+    html = html.replace('</head>', '<link rel="stylesheet" href="consultation-form.css?v=direct-form-v1">\n<script src="consultation-form.js?v=direct-form-v1" defer></script>\n</head>');
+  }
   if (route === '/stiltz-news/') {
     html = html.replace(/<main class="news-page">[\s\S]*?<\/main>(?=<footer)/, renderOfficialNews(officialNews));
   }
@@ -404,3 +422,4 @@ fs.writeFileSync(path.join(output, '404.html'), installGoogleTagManager(notFound
 fs.writeFileSync(path.join(output, 'CNAME'), 'stiltzofflorida.com\n');
 fs.writeFileSync(path.join(output, '.nojekyll'), '');
 console.log(JSON.stringify({ output, pages: routes.length }, null, 2));
+
