@@ -1,0 +1,7 @@
+{
+  "name": "stiltz-content-editor",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-04",
+  "workers_dev": true,
+  "r2_buckets": [{"binding":"CONTENT","bucket_name":"stiltz-editor-drafts"}]
+}
