@@ -22,3 +22,8 @@ Before enabling the production frontend:
 mobile widths using mocked POST responses and a mocked email binding. It never
 sends a real email. The honeypot and per-isolate request limiter reduce basic
 spam; Cloudflare WAF rules can provide further distributed rate limiting.
+
+## Turnstile
+Both consultation forms use the managed Stiltz consultation widget for stiltzofflorida.com (including www). Public site key is embedded by prepare-production.mjs; private TURNSTILE_SECRET must be an encrypted production Worker secret, never committed. Before email delivery the Worker requires Siteverify success, an approved hostname and action consultation. Missing, expired, reused or invalid tokens fail closed. Provider outages return a retryable error without emailing. The existing honeypot and per-isolate 5/minute IP limiter remain in place; these layers reduce spam, not eliminate it.
+
+Deploy frontend/widget first while the existing handler remains active, then deploy this enforcing handler after both live forms load the widget. Run scripts/verify-consultation-form.cjs against the built site; its challenges and email delivery are mocked and never email Heather.

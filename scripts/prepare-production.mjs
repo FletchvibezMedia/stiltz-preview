@@ -366,10 +366,11 @@ for (const file of walk(output).filter((file) => file.endsWith('index.html'))) {
     const formTag = '<form aria-label="Request a Stiltz consultation">';
     if (!html.includes(formTag)) throw new Error('Missing consultation form: ' + route);
     html = html.replace(formTag, '<form aria-label="Request a Stiltz consultation" data-consultation-form method="post" action="/api/consultation"><div class="consultation-honeypot" hidden aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>');
+    html = html.replace(/(<button[^>]*type="submit")/, '<div class="consultation-turnstile" data-consultation-turnstile data-sitekey="0x4AAAAAAGlP1QiHIP9wrmbN"></div>$1');
     html = html.replace('Create consultation email', 'Submit');
     html = html.replace('Your completed request opens as a ready-to-send email addressed directly to Heather, with the details below included.', 'Submit your request here and our Stiltz of Florida team will contact you.');
     html = html.replace('</form>', '<p class="consultation-form-status" role="status" aria-live="polite" tabindex="-1" hidden></p></form>');
-    html = html.replace('</head>', '<link rel="stylesheet" href="consultation-form.css?v=direct-form-v1">\n<script src="consultation-form.js?v=direct-form-v1" defer></script>\n</head>');
+    html = html.replace('</head>', '<link rel="stylesheet" href="consultation-form.css?v=turnstile-form-v2">\n<script src="consultation-form.js?v=turnstile-form-v2" defer></script>\n</head>');
   }
   if (route === '/stiltz-news/') {
     html = html.replace(/<main class="news-page">[\s\S]*?<\/main>(?=<footer)/, renderOfficialNews(officialNews));

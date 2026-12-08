@@ -32,7 +32,7 @@ function answer(request, body, status, origin) {
 export default {
   async fetch(request, env) {
     const origin=request.headers.get('Origin')||'';
-    if (request.method==='GET') return json({ok:true,service:'stiltz-form-handler',configured:typeof env.EMAIL?.send==='function'},200,origin);
+    if (request.method==='GET') return json({ok:true,service:'stiltz-form-handler',configured:typeof env.EMAIL?.send==='function',turnstileConfigured:!!env.TURNSTILE_SECRET},200,origin);
     if (!ORIGINS.has(origin)) return json({ok:false,error:'Origin not allowed'},403,origin);
     if (request.method==='OPTIONS') return new Response(null,{status:204,headers:headers(origin)});
     if (request.method!=='POST') return json({ok:false,error:'Method not allowed'},405,origin);
@@ -58,7 +58,20 @@ export default {
       if(rate&&now-rate.start<60000){if(rate.count>=5)return answer(request,{ok:false,error:'Please wait a minute before trying again.'},429,origin);rate.count++;}
       else recentRequests.set(ip,{start:now,count:1});
     }
-    if(typeof env.EMAIL?.send!=='function')return answer(request,{ok:false,error:'Delivery is temporarily unavailable. Please call 877-361-3381.'},503,origin);
+    if(!env.TURNSTILE_SECRET || typeof env.EMAIL?.send!=='function')return answer(request,{ok:false,error:'Delivery is temporarily unavailable. Please call 877-361-3381.'},503,origin);
+    const token=payload['cf-turnstile-response'];
+    if(typeof token!=='string'||!token.trim()||token.length>2048)return answer(request,{ok:false,error:'Please complete the security check and try again.'},400,origin);
+    try {
+      const verification=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({secret:env.TURNSTILE_SECRET,response:token,...(ip?{remoteip:ip}:{})}),
+        signal:AbortSignal.timeout(8000)
+      });
+      if(!verification.ok)throw new Error('Verification unavailable');
+      const result=await verification.json();
+      if(result.success!==true||!['stiltzofflorida.com','www.stiltzofflorida.com'].includes(result.hostname)||result.action!=='consultation')
+        return answer(request,{ok:false,error:'The security check expired or was not accepted. Please try again.'},400,origin);
+    }catch{return answer(request,{ok:false,error:'The security check is temporarily unavailable. Please try again or call 877-361-3381.'},503,origin);}
     const model=clean(payload.model,160),timeline=clean(payload.timeline,160);
     const lines=['New Stiltz of Florida consultation request','', 'Name: '+name,'Email: '+email,'Phone: '+phone,'Home address: '+address,
       model?'Interested in: '+model:'',timeline?'Ideal timeline: '+timeline:'','', 'Message:',message].filter((line,index)=>line||index===1);

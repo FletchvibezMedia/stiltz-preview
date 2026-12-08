@@ -15,3 +15,5 @@
   html body main .consultation-honeypot[hidden] { display:none!important; }
   html body main form[data-consultation-form] button[disabled] { cursor:wait!important; }
 }
+
+.consultation-turnstile { width:100%; min-width:0; grid-column:1 / -1; }
