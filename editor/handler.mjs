@@ -35,7 +35,7 @@ export function createEditorHandler({catalog,seed,html,script}){
     if(!saved)return cmsReply({error:'Another update was published first. Reload before publishing.'},409);return cmsReply({publishedRevision:saved.etag,publishedAt:envelope.updatedAt});
    }
    if(path==='/api/history'&&request.method==='GET'){
-    const list=await env.CONTENT.list({prefix:'history/',limit:1000,include:['customMetadata']});return cmsReply({versions:list.objects.sort((a,b)=>new Date(b.uploaded)-new Date(a.uploaded)).slice(0,40).map(o=>({key:o.key,date:o.uploaded,kind:o.customMetadata?.kind||'draft',editor:o.customMetadata?.editor||''}))});
+    const list=await env.CONTENT.list({prefix:'history/',limit:1000,include:['customMetadata']});return cmsReply({versions:list.objects.sort((a,b)=>Date.parse(String(b.uploaded))-Date.parse(String(a.uploaded))).slice(0,40).map(o=>({key:o.key,date:o.uploaded,kind:o.customMetadata?.kind||'draft',editor:o.customMetadata?.editor||''}))});
    }
    if(path==='/api/restore'&&request.method==='POST'){
     const body=await cmsJSON(request);if(!/^history\/[0-9]+-[a-f0-9-]{36}\.json$/.test(body.key))return cmsReply({error:'Choose a saved revision.'},400);
