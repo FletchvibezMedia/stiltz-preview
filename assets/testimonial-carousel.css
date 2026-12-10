@@ -6,6 +6,8 @@
   border-radius:28px!important; box-sizing:border-box!important;
  }
  html body main .home-testimonials-intro {min-width:0;}
+ html body main .home-testimonials a > svg {display:inline-block!important;vertical-align:middle;width:16px;height:16px;margin-left:5px;}
+ html body main .home-testimonials button > svg {display:block!important;width:18px;height:18px;flex:none;}
  html body main .home-testimonials-intro h2 {font-size:clamp(30px,3vw,46px)!important;line-height:1.12!important;margin:12px 0 20px!important;}
  html body main .home-testimonials-intro > p:not(.brand-kicker) {font-size:17px!important;line-height:1.65!important;max-width:36ch;}
  html body main .home-testimonials-intro > a {display:inline-block;margin-top:18px;color:#383d3f!important;font-weight:600;text-underline-offset:5px;}
