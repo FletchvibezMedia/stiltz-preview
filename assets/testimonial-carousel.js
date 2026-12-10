@@ -14,7 +14,7 @@
     };
     const show = (next, manual = true) => {
       index = (next + slides.length) % slides.length;
-      slides.forEach((slide, i) => { slide.hidden = i !== index; slide.inert = i !== index; });
+      slides.forEach((slide, i) => { slide.setAttribute('aria-hidden', String(i !== index)); slide.inert = i !== index; });
       count.textContent = `${index + 1} / ${slides.length}`;
       if (manual) { paused = true; status.textContent = `Testimonial ${index + 1} of ${slides.length}: ${slides[index].querySelector('strong').textContent}`; }
       pause.textContent = paused ? 'Start rotation' : 'Pause rotation';

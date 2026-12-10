@@ -12,7 +12,7 @@
  html body main .home-testimonials-panel {background:#383d3f!important;color:#fff!important;border-radius:24px!important;padding:clamp(24px,3vw,40px)!important;min-width:0;box-sizing:border-box;}
  html body main .home-testimonials-stage {display:grid;min-width:0;touch-action:pan-y;}
  html body main .home-testimonial-slide {grid-area:1/1;min-width:0;padding:0!important;background:transparent!important;border:0!important;}
- html body main .home-testimonial-slide[hidden] {display:block!important;visibility:hidden!important;pointer-events:none;}
+ html body main .home-testimonial-slide[aria-hidden="true"] {display:block!important;visibility:hidden!important;pointer-events:none;}
  html body main .home-testimonial-slide blockquote {font-family:inherit!important;font-size:clamp(21px,2vw,28px)!important;line-height:1.5!important;font-weight:400!important;margin:0 0 24px!important;padding:0!important;border:0!important;color:#fff!important;overflow-wrap:break-word;}
  html body main .home-testimonial-author {color:#fff!important;margin:0 0 20px!important;line-height:1.6!important;}
  html body main .home-testimonial-author strong {display:block;color:#fff!important;font-size:17px!important;}
