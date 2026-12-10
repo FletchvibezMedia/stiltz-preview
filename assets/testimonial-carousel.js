@@ -6,10 +6,10 @@
     const count = root.querySelector('[data-review-count]');
     const status = root.querySelector('[data-review-status]');
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let index = 0, paused = motion.matches, hovered = false, visible = false, timer, start;
+    let index = 0, paused = motion.matches, hovered = false, visible = false, focused = false, startWhileFocused = false, timer, start;
     const schedule = () => {
       clearInterval(timer);
-      if (!paused && !hovered && visible && !document.hidden)
+      if (!paused && !hovered && visible && !document.hidden && (!focused || startWhileFocused))
         timer = setInterval(() => show(index + 1, false), 8000);
     };
     const show = (next, manual = true) => {
@@ -24,11 +24,11 @@
     root.querySelector('[data-review-prev]').addEventListener('click', () => show(index - 1));
     root.querySelector('[data-review-next]').addEventListener('click', () => show(index + 1));
     pause.textContent = paused ? 'Start rotation' : 'Pause rotation';
-    pause.addEventListener('click', () => { paused = !paused; pause.textContent = paused ? 'Start rotation' : 'Pause rotation'; schedule(); });
+    pause.addEventListener('click', () => { paused = !paused; startWhileFocused = !paused; pause.textContent = paused ? 'Start rotation' : 'Pause rotation'; schedule(); });
     root.addEventListener('mouseenter', () => { hovered = true; schedule(); });
     root.addEventListener('mouseleave', () => { hovered = false; schedule(); });
-    root.addEventListener('focusin', () => { paused = true; pause.textContent = 'Start rotation'; schedule(); });
-    root.addEventListener('focusout', schedule);
+    root.addEventListener('focusin', () => { focused = true; startWhileFocused = false; schedule(); });
+    root.addEventListener('focusout', event => { focused = root.contains(event.relatedTarget); schedule(); });
     root.addEventListener('keydown', event => {
       if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
       event.preventDefault(); show(index + (event.key === 'ArrowRight' ? 1 : -1));
