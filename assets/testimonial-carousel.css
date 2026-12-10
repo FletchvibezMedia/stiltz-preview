@@ -22,7 +22,7 @@
  html body main .home-testimonials-controls[hidden] {display:none!important;}
  html body main .home-testimonials-controls > div {display:flex;align-items:center;gap:14px;}
  html body main .home-testimonials-controls button {display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;min-width:44px;border:1px solid #abb7ad!important;border-radius:24px!important;background:transparent!important;color:#fff!important;padding:8px 14px!important;font:inherit!important;font-size:14px!important;cursor:pointer;}
- html body main .home-testimonials-controls [data-review-count] {color:#fff!important;font-size:14px!important;white-space:nowrap;}
+ html body main .home-testimonials-controls [data-review-count] {color:#fff!important;font-size:14px!important;white-space:nowrap;min-width:3rem;text-align:center;font-variant-numeric:tabular-nums;}
  html body main .home-testimonials :is(a,button):focus-visible {outline:3px solid #e9a76c!important;outline-offset:5px;}
  html body main .review-sr-only {position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;}
  html body main .captain-letter {grid-column:1/-1;background:#dfeadb!important;color:#383d3f!important;scroll-margin-top:120px;}
@@ -34,5 +34,6 @@
   html body main.brand-home > .home-testimonials {grid-template-columns:minmax(0,1fr)!important;gap:24px!important;padding:24px 18px!important;}
   html body main .home-testimonials-panel {padding:24px 20px!important;}
   html body main .home-testimonial-slide blockquote {font-size:21px!important;}
+  html body main .home-testimonials-controls {flex-direction:column;align-items:flex-start;}
  }
 }
