@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {renderTestimonialCarousel, renderCaptainLetter} from './testimonial-content.mjs';
 
 const source = path.resolve(process.argv[2] ?? 'release-source');
 const output = path.resolve(process.argv[3] ?? '_site');
@@ -85,6 +86,8 @@ fs.cpSync(source, output, { recursive: true });
 // Keep approved production-only photo replacements stable even though the
 // source release is re-mirrored on every GitHub Pages deployment.
 const approvedAssetOverrides = [
+  ['assets/testimonial-carousel.css', 'testimonial-carousel.css'],
+  ['assets/testimonial-carousel.js', 'testimonial-carousel.js'],
   ['assets/rescue-overrides.css', 'rescue-overrides.css'],
   ['assets/desktop-system.css', 'desktop-system.css'],
   ['assets/desktop-panels.css', 'desktop-panels.css'],
@@ -371,6 +374,17 @@ for (const file of walk(output).filter((file) => file.endsWith('index.html'))) {
     html = html.replace('Your completed request opens as a ready-to-send email addressed directly to Heather, with the details below included.', 'Submit your request here and our Stiltz of Florida team will contact you.');
     html = html.replace('</form>', '<p class="consultation-form-status" role="status" aria-live="polite" tabindex="-1" hidden></p></form>');
     html = html.replace('</head>', '<link rel="stylesheet" href="consultation-form.css?v=turnstile-form-v2">\n<script src="consultation-form.js?v=turnstile-form-v2" defer></script>\n</head>');
+  }
+  if (route === '/') {
+    const testimonials = fs.readFileSync(path.join(source, 'testimonials/index.html'), 'utf8');
+    if (!html.includes('<section class="brand-real-homes">')) throw new Error('Homepage testimonial insertion point missing');
+    html = html.replace('<section class="brand-real-homes">', renderTestimonialCarousel(testimonials) + '<section class="brand-real-homes">');
+  }
+  if (route === '/testimonials/') {
+    html = html.replace(/(<section class="testimonial-stories"[^>]*>)/, '$1' + renderCaptainLetter());
+  }
+  if (route === '/' || route === '/testimonials/') {
+    html = html.replace('</head>', '<link rel="stylesheet" href="testimonial-carousel.css?v=reviews-v1">\n<script src="testimonial-carousel.js?v=reviews-v1" defer></script>\n</head>');
   }
   if (route === '/stiltz-news/') {
     html = html.replace(/<main class="news-page">[\s\S]*?<\/main>(?=<footer)/, renderOfficialNews(officialNews));

@@ -60,6 +60,7 @@ jobs:
           node scripts/verify-installation-roadmap.cjs _site
           node scripts/verify-google-tracking.cjs _site
           node scripts/verify-consultation-form.cjs _site
+          node scripts/verify-testimonial-carousel.cjs _site
       - name: Save model screenshots
         if: always()
         uses: actions/upload-artifact@v4
