@@ -1,5 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {annotateContent} from '../cms/catalog-builder.mjs';
+import {writeCMSRuntime} from '../cms/build.mjs';
+import {cmsBlogList} from '../cms/render.mjs';
+const cmsCatalog = [];
+const cmsEditablePaths = new Set(JSON.parse(fs.readFileSync('cms/catalog.json','utf8')).map(f=>f.path));
 import {renderTestimonialCarousel, renderCaptainLetter} from './testimonial-content.mjs';
 
 const source = path.resolve(process.argv[2] ?? 'release-source');
@@ -86,6 +91,7 @@ fs.cpSync(source, output, { recursive: true });
 // Keep approved production-only photo replacements stable even though the
 // source release is re-mirrored on every GitHub Pages deployment.
 const approvedAssetOverrides = [
+  ['assets/cms-content.css', 'cms-content.css'],
   ['assets/testimonial-carousel.css', 'testimonial-carousel.css'],
   ['assets/testimonial-carousel.js', 'testimonial-carousel.js'],
   ['assets/rescue-overrides.css', 'rescue-overrides.css'],
@@ -416,8 +422,21 @@ for (const file of walk(output).filter((file) => file.endsWith('index.html'))) {
   html = html.replace('<main ', '<main data-design-page="'+(route === '/' ? 'home' : route.split('/').filter(Boolean).join('-'))+'" ');
   html = html.replace('</head>', `<link rel="stylesheet" href="desktop-panels.css?v=desktop-panels-v8">\n<script src="desktop-shell.js?v=desktop-shell-v1" defer></script>\n</head>`);
   html = html.replace('</head>', `<link rel="canonical" href="${canonical}">\n</head>`);
+  html = html.replace('</head>', '<link rel="stylesheet" href="cms-content.css?v=content-editor-v1">\n</head>');
+  html = html.replaceAll('<a href="testimonials/">Testimonials</a>', '<a href="testimonials/">Testimonials</a><a href="blog/">Blog</a>');
+  if (cmsEditablePaths.has(route)) html = annotateContent(html, route, cmsCatalog);
   fs.writeFileSync(file, installGoogleTagManager(html));
 }
+
+const blogSeed = JSON.parse(fs.readFileSync('cms/seed.json','utf8'));
+let blogTemplate = fs.readFileSync(path.join(output,'about-us/index.html'),'utf8');
+blogTemplate = blogTemplate.replace(/<main\b[\s\S]*?<\/main>/, '<main class="cms-blog-page" data-design-page="blog" data-cms-blog>'+cmsBlogList(blogSeed)+'</main>')
+  .replace(/<title>[\s\S]*?<\/title>/, '<title>Blog | Stiltz of Florida</title>')
+  .replace(/https:\/\/stiltzofflorida\.com\/about-us\//g, 'https://stiltzofflorida.com/blog/');
+fs.mkdirSync(path.join(output,'blog'),{recursive:true});
+fs.writeFileSync(path.join(output,'blog/index.html'),blogTemplate);
+routes.push('/blog/');
+writeCMSRuntime(output,cmsCatalog);
 
 const lastmod = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(output, 'sitemap.xml'), [

@@ -1,0 +1,115 @@
+{
+  "schema": 2,
+  "fields": {},
+  "testimonials": [
+    {
+      "id": "captain-rob-reul",
+      "name": "Captain Rob Reul #103",
+      "location": "Stiltz of Florida customer",
+      "quote": "Navigating the stairs had become a daily source of danger and immense stress for both my family and me. … They were caring, professional, highly skilled, and deeply experienced.",
+      "body": "To Stiltz Home Elevators\n\nI am writing to express my deepest gratitude and honor for the home elevator that you have recently gave me and installed in my home.\n\nNavigating the stairs had become a daily source of danger and immense stress for both my family and me.\n\nHaving this elevator has truly has provided us with peace of mind\n\nAnd also has given me my freedom back\n\nI also want to give special recognition to Joe who started the process….. Along with Shawn and Allen the engineer and installer….\n\nThey were fantastic from start to finish-\n\nThey were caring, professional, highly skilled, and deeply experienced.\n\nIt is rare to see people with such genuine passion for their work…\n\nThe kindness and dedication from Stiltz helped me tremendously throughout the whole process…..\n\nFurthermore, the elevator itself is of extreme quality and looks absolutely beautiful in our home.\n\nThank you again for everything you have done for my family and me….\n\nI am truly humbled to receive such incredible kindness and support.\n\nWith sincere gratitude,",
+      "featured": true,
+      "status": "published",
+      "context": "",
+      "kicker": "Peace of mind. Freedom at home.",
+      "tone": "moss"
+    },
+    {
+      "id": "review-l-g",
+      "name": "L.G.",
+      "location": "Placida, Florida",
+      "quote": "The lift has made life easier and more enjoyable.",
+      "body": "The lift has made life easier and more enjoyable.",
+      "featured": true,
+      "status": "published",
+      "context": "L.G. shared that the Duo Vista added everyday function and value to the home, with a professional team that kept the work clear from day one.",
+      "kicker": "A home that works harder",
+      "tone": "moss"
+    },
+    {
+      "id": "review-mrs-hillery",
+      "name": "Mrs. Hillery",
+      "location": "Boynton Beach, Florida",
+      "quote": "It is a great help with my knee — I do not use the cane anymore.",
+      "body": "It is a great help with my knee — I do not use the cane anymore.",
+      "featured": true,
+      "status": "published",
+      "context": "A small change between floors can make a meaningful difference in the way home feels every day.",
+      "kicker": "A gentler daily routine",
+      "tone": "sand"
+    },
+    {
+      "id": "review-kathy-klock",
+      "name": "Kathy Klock",
+      "location": "Florida",
+      "quote": "Thank you for giving my parents back their home.",
+      "body": "Thank you for giving my parents back their home.",
+      "featured": true,
+      "status": "published",
+      "context": "Kathy described a two-lift home, the attractive compact footprint, and an installation team that was a pleasure to work with.",
+      "kicker": "More of the home, for more of the family",
+      "tone": "ink"
+    },
+    {
+      "id": "review-haverty-family",
+      "name": "Haverty Family",
+      "location": "Jacksonville, Florida",
+      "quote": "We love our new lift. The custom work was done to perfection.",
+      "body": "We love our new lift. The custom work was done to perfection.",
+      "featured": true,
+      "status": "published",
+      "context": "Their Jacksonville installation was shaped around their home, with the finished result feeling considered rather than added on.",
+      "kicker": "Care in the details",
+      "tone": "line"
+    },
+    {
+      "id": "review-wainrights",
+      "name": "Wainrights",
+      "location": "Sanibel Island, Florida",
+      "quote": "It has changed their lifestyle so much.",
+      "body": "It has changed their lifestyle so much.",
+      "featured": true,
+      "status": "published",
+      "context": "The family shared how the lift helped their parents move through the home with more ease—and why they were already telling friends about it.",
+      "kicker": "A different rhythm at home",
+      "tone": "olive"
+    },
+    {
+      "id": "review-rose",
+      "name": "Rose",
+      "location": "Florida",
+      "quote": "It has made my parents’ life so much easier upstairs and downstairs.",
+      "body": "It has made my parents’ life so much easier upstairs and downstairs.",
+      "featured": true,
+      "status": "published",
+      "context": "After considering a stair lift, Rose found a home lift easier to use, faster for her parents, and a better fit for the home.",
+      "kicker": "The better choice for their parents",
+      "tone": "paper"
+    },
+    {
+      "id": "review-ron-bergstein",
+      "name": "Ron Bergstein",
+      "location": "Google Review",
+      "quote": "Doreen was extremely helpful.",
+      "body": "Doreen was extremely helpful.",
+      "featured": true,
+      "status": "published",
+      "context": "Ron shared his appreciation for a responsive, helpful first experience with the Stiltz of Florida team.",
+      "kicker": "A new customer’s note",
+      "tone": "blue"
+    },
+    {
+      "id": "review-gary-gotthelf",
+      "name": "Gary Gotthelf",
+      "location": "Google Review",
+      "quote": "Love all of the people at the company.",
+      "body": "Love all of the people at the company.",
+      "featured": true,
+      "status": "published",
+      "context": "Gary’s review speaks to the kind of team experience homeowners want alongside a well-planned home lift project.",
+      "kicker": "A public review",
+      "tone": "moss"
+    }
+  ],
+  "posts": []
+}

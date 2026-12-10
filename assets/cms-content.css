@@ -1,0 +1,23 @@
+@layer desktop-restoration {
+ html body main .cms-review {grid-column:1/-1;scroll-margin-top:120px;}
+ html body main .cms-review h2 {font-size:clamp(25px,3vw,34px)!important;line-height:1.25!important;color:#383d3f!important;}
+ html body main .cms-review blockquote {font:inherit!important;max-width:78ch;margin:24px 0!important;}
+ html body main .cms-review blockquote p {font-size:17px!important;line-height:1.75!important;color:#383d3f!important;margin:0 0 16px!important;}
+ html body main .cms-review :is(footer,b,span,.testimonial-kicker) {color:#383d3f!important;}
+ html body main.cms-blog-page {display:flex!important;flex-direction:column!important;gap:18px!important;}
+ html body main.cms-blog-page > section {border-radius:26px!important;padding:clamp(24px,4vw,54px)!important;color:#383d3f!important;}
+ html body main .cms-blog-intro {background:#dfeadb!important;}
+ html body main .cms-blog-intro h1 {max-width:22ch!important;font-size:clamp(34px,4vw,58px)!important;line-height:1.12!important;}
+ html body main .cms-blog-intro p {max-width:70ch;}
+ html body main .cms-blog-list {background:#eee6d8!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;}
+ html body main .cms-blog-list article {background:#fbfcf9!important;border-radius:22px!important;overflow:hidden;}
+ html body main .cms-blog-list article > a {display:block;color:#383d3f!important;text-decoration:none;}
+ html body main .cms-blog-list article > a > div {padding:24px;}
+ html body main .cms-blog-list h2 {font-size:clamp(24px,2.5vw,32px)!important;line-height:1.25!important;}
+ html body main .cms-blog-list img {width:100%!important;height:300px!important;object-fit:contain!important;background:#e5e7e0;}
+ html body main .cms-blog-body {background:#fbfcf9!important;}
+ html body main .cms-blog-body > div {max-width:78ch;margin:24px auto;}
+ html body main .cms-blog-body p {font-size:18px!important;line-height:1.8!important;color:#383d3f!important;}
+ html body main .cms-blog-body > img {display:block;width:100%;max-height:620px;object-fit:contain!important;border-radius:22px!important;}
+ @media(max-width:700px) {html body main .cms-blog-list {grid-template-columns:1fr;}html body main .cms-blog-list img {height:240px!important;}}
+}

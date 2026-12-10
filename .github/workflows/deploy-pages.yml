@@ -2,7 +2,7 @@ name: Deploy Stiltz of Florida
 
 on:
   push:
-    branches: [main, fix/restore-desktop-style]
+    branches: [main, fix/restore-desktop-style, feat/heather-content-cms]
   schedule:
     - cron: '23 09 * * *'
   workflow_dispatch:
@@ -47,12 +47,14 @@ jobs:
           test ! -n "$(grep -Ril 'noindex, nofollow' _site --include='*.html' || true)"
       - name: Install layout check browser
         run: |
-          npm install --no-save --prefix /tmp/stiltz-layout playwright@1.58.2
+          npm install --no-save --prefix /tmp/stiltz-layout playwright@1.58.2 miniflare@4
           /tmp/stiltz-layout/node_modules/.bin/playwright install chromium
       - name: Check model layouts before publishing
         env:
           NODE_PATH: /tmp/stiltz-layout/node_modules
         run: |
+          node --test cms/cms.test.mjs
+          node scripts/verify-content-editor.cjs
           node scripts/build-desktop-panels.cjs _site
           node scripts/verify-testimonial-carousel.cjs _site
           node scripts/verify-model-layout.cjs _site
