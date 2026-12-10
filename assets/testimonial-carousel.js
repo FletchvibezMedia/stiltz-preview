@@ -6,7 +6,7 @@
     const count = root.querySelector('[data-review-count]');
     const status = root.querySelector('[data-review-status]');
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let index = 0, paused = motion.matches, hovered = false, visible = false, focused = false, startWhileFocused = false, timer, start;
+    let index = 0, paused = motion.matches, hovered = false, visible = false, focused = false, startWhileFocused = false, timer, start, suppressClickUntil = 0;
     const schedule = () => {
       clearInterval(timer);
       if (!paused && !hovered && visible && !document.hidden && (!focused || startWhileFocused))
@@ -38,8 +38,9 @@
     stage.addEventListener('pointerup', event => {
       if (!start) return;
       const dx = event.clientX-start.x, dy = event.clientY-start.y; start = null;
-      if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.5) show(index+(dx<0?1:-1));
+      if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.5) { suppressClickUntil = performance.now() + 600; show(index+(dx<0?1:-1)); }
     });
+    stage.addEventListener('click', event => { if (performance.now() < suppressClickUntil) { event.preventDefault(); event.stopPropagation(); } }, true);
     stage.addEventListener('pointercancel', () => { start=null; });
     document.addEventListener('visibilitychange', schedule);
     motion.addEventListener('change', () => { if(motion.matches){paused=true;pause.textContent='Start rotation';schedule();} });
