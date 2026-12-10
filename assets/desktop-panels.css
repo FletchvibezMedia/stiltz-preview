@@ -183,7 +183,7 @@ main[data-design-page="trio-alta-three-story"] > section:nth-of-type(4) { backgr
 main[data-design-page="trio-alta-three-story"] > section:nth-of-type(8) { background-color: rgb(243, 221, 197) !important; background-image: none !important; }
 main[data-design-page="trio-alta-three-story"] > section:nth-of-type(9) { background-color: rgb(220, 235, 240) !important; background-image: none !important; }
 main[data-design-page="videos"] > section:nth-of-type(2) { background-color: rgb(223, 234, 219) !important; background-image: none !important; }
-main[data-design-page="home"] > section:nth-of-type(7) { background-color: rgb(56, 61, 63) !important; background-image: none !important; }
+main[data-design-page="home"] > section.brand-contact-band { background-color: rgb(56, 61, 63) !important; background-image: none !important; }
 } }
 /* MOBILE_PANEL_COLORS_END */
 
