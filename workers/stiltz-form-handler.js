@@ -50,6 +50,8 @@ export default {
     if(clean(payload.website,200))return answer(request,{ok:true},200,origin);
     const name=clean(payload.name,160).replace(/[\r\n]+/g,' '),email=clean(payload.email,254).toLowerCase();
     const phone=clean(payload.phone,80),address=clean(payload.address,500),message=clean(payload.message,4000);
+    const city=clean(payload.city,120).replace(/[\r\n]+/g,' '),state=clean(payload.state,40);
+    if(!city||!['FL','Florida'].includes(state))return answer(request,{ok:false,error:'Please provide your city and select Florida as your state.'},400,origin);
     if(!name||!phone||!address||!message||!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return answer(request,{ok:false,error:'Please provide your name, phone, valid email, home address and message.'},400,origin);
     const now=Date.now(),ip=request.headers.get('CF-Connecting-IP');
     if(ip){
@@ -73,7 +75,7 @@ export default {
         return answer(request,{ok:false,error:'The security check expired or was not accepted. Please try again.'},400,origin);
     }catch{return answer(request,{ok:false,error:'The security check is temporarily unavailable. Please try again or call 877-361-3381.'},503,origin);}
     const model=clean(payload.model,160),timeline=clean(payload.timeline,160);
-    const lines=['New Stiltz of Florida consultation request','', 'Name: '+name,'Email: '+email,'Phone: '+phone,'Home address: '+address,
+    const lines=['New Stiltz of Florida consultation request','', 'Name: '+name,'Email: '+email,'Phone: '+phone,'Home address: '+address,'City: '+city,'State: Florida',
       model?'Interested in: '+model:'',timeline?'Ideal timeline: '+timeline:'','', 'Message:',message].filter((line,index)=>line||index===1);
     try {
       const result=await env.EMAIL.send({to:RECIPIENT,from:{email:SENDER,name:'Stiltz of Florida Website'},replyTo:{email,name},

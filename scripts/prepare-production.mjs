@@ -376,6 +376,9 @@ for (const file of walk(output).filter((file) => file.endsWith('index.html'))) {
     if (!html.includes(formTag)) throw new Error('Missing consultation form: ' + route);
     html = html.replace(formTag, '<form aria-label="Request a Stiltz consultation" data-consultation-form method="post" action="/api/consultation"><div class="consultation-honeypot" hidden aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>');
     html = html.replace(/(<button[^>]*type="submit")/, '<div class="consultation-turnstile" data-consultation-turnstile data-sitekey="0x4AAAAAAGlP1QiHIP9wrmbN"></div>$1');
+    const addressField = '<label>Home address <input required="" autoComplete="street-address" name="address"/></label>';
+    if (!html.includes(addressField)) throw new Error('Missing consultation address field: ' + route);
+    html = html.replace(addressField, addressField + '<label>City <input required="" autocomplete="address-level2" name="city" maxlength="120"/></label><label>State <input name="state" value="Florida" autocomplete="address-level1" readonly=""/></label>');
     html = html.replace('Create consultation email', 'Submit');
     html = html.replace('Your completed request opens as a ready-to-send email addressed directly to Heather, with the details below included.', 'Submit your request here and our Stiltz of Florida team will contact you.');
     html = html.replace('</form>', '<p class="consultation-form-status" role="status" aria-live="polite" tabindex="-1" hidden></p></form>');
