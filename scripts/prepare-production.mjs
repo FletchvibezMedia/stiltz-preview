@@ -438,11 +438,13 @@ fs.writeFileSync(path.join(output,'blog/index.html'),blogTemplate);
 routes.push('/blog/');
 writeCMSRuntime(output,cmsCatalog);
 
-const lastmod = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(output, 'sitemap.xml'), [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...routes.sort().map((route) => `  <url><loc>${origin}${route}</loc><lastmod>${lastmod}</lastmod></url>`),
+  // Do not publish a build timestamp as every URL's modification date. A
+  // sitemap <lastmod> must describe the specific page, not the deployment.
+  // Omit it until per-page editorial dates are available.
+  ...routes.sort().map((route) => `  <url><loc>${origin}${route}</loc></url>`),
   '</urlset>', ''
 ].join('\n'));
 fs.writeFileSync(path.join(output, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
