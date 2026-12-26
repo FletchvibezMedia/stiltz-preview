@@ -26,6 +26,8 @@ jobs:
           node-version: 22
       - name: Install production image dependencies
         run: npm ci --no-audit --no-fund
+      - name: Check production dependency advisories
+        run: npm audit --omit=dev --audit-level=high
       - name: Refresh official Stiltz News feed
         run: node scripts/refresh-stiltz-news.mjs
       - name: Save refreshed news feed
@@ -61,6 +63,7 @@ jobs:
           node scripts/verify-testimonial-carousel.cjs _site
           node scripts/verify-image-delivery.cjs _site
           node scripts/verify-model-layout.cjs _site
+          node scripts/build-desktop-panels.cjs _site --reference-only
           node scripts/verify-site-layout.cjs _site
           node scripts/verify-social-gallery.cjs _site
           node scripts/verify-installation-roadmap.cjs _site

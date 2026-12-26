@@ -2,14 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {createRequire} from 'node:module';
-import {execFileSync} from 'node:child_process';
 import {pageMetadata,archiveRoutes} from './site-metadata.mjs';
+import {load} from './html-document.mjs';
 const require=createRequire(import.meta.url);
 const origin='https://stiltzofflorida.com';
 export const walk=(dir)=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)]);
 export async function remediateSite(output){
- try{require.resolve('sharp');require.resolve('cheerio');}catch{execFileSync('npm',['ci','--no-audit','--no-fund'],{cwd:path.resolve('.'),stdio:'inherit'});}
- const sharp=require('sharp'),{load}=require('cheerio');
+ const sharp=require('sharp');
  const discarded=['images/models/trio-alta-thru-car/thru-car-main-clean.png','images/models/duo-alta/white-finish/white-install-07.jpg','images/installations/build-down/5124.png','images/installations/landing/5136.png','images/installations/landing/5153.jpg'];
  let navigation=fs.readFileSync(path.join(output,'static-navigation.js'),'utf8');
  // Apply in HTML the same approved replacements the live browser already uses.
@@ -26,6 +25,8 @@ export async function remediateSite(output){
   const setMeta=(key,value)=>{let e=$(`meta[name="${key}"],meta[property="${key}"]`);if(!e.length){e=$('<meta>').attr(key.startsWith('og:')?'property':'name',key).appendTo('head');}e.attr('content',value);};
   setMeta('description',meta[1]);setMeta('og:title',meta[0]);setMeta('og:description',meta[1]);setMeta('og:url',origin+route);setMeta('twitter:title',meta[0]);setMeta('twitter:description',meta[1]);setMeta('twitter:card','summary_large_image');
   if(route==='/blog/')setMeta('robots','noindex,follow');
+  // The captured financing poster returns 404; let the existing video show its own frame.
+  $('video[poster]').each((i,e)=>{const poster=$(e).attr('poster');if(poster==='/images/financing-video-poster.jpg'&&!fs.existsSync(path.join(output,poster)))$(e).removeAttr('poster');});
   if(route==='/compare/')$('main h2').filter((i,e)=>$(e).text().includes('Compare the footprints')).first().attr('id','footprint-reference');
   if(route==='/stiltz-trio-alta-thru-car/'){
    $('.variant-hero img').attr('src','images/models/trio-alta-thru-car/client-install-01-clean.png').attr('alt','Trio Alta Thru-Car installed at a finished Florida landing');
@@ -45,7 +46,7 @@ export async function remediateSite(output){
   if(route!=='/')graph.push({'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:origin+'/'},{'@type':'ListItem',position:2,name:$('h1').first().text().replace(/\s+/g,' ').trim(),item:origin+route}]});
   $('head').append($('<script type="application/ld+json" data-page-schema>').text(JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c')));
   $('head').append('<link rel="stylesheet" href="site-quality.css?v=1">');
-  fs.writeFileSync(file,$.html());
+  fs.writeFileSync(file,$.html());$.close();
  }
  for(const rel of discarded)fs.rmSync(path.join(output,rel),{force:true});
  const imageMap={};let originalBytes=0,fallbackBytes=0;
@@ -54,13 +55,13 @@ export async function remediateSite(output){
   const input=sharp(bytes,{failOn:'warning'});try{await input.clone().raw().toBuffer();}catch(e){throw Error('Invalid image '+rel+': '+e.message);}const metadata=await input.metadata();
   const orientedWidth=metadata.orientation>=5&&metadata.orientation<=8?metadata.height:metadata.width,orientedHeight=metadata.orientation>=5&&metadata.orientation<=8?metadata.width:metadata.height;
   const hash=crypto.createHash('sha256').update(bytes).digest('hex').slice(0,16);const widths=[...new Set([480,960,1600,orientedWidth].filter(w=>w<=orientedWidth))].sort((a,b)=>a-b);const variants=[];
-  for(const width of widths){const dest='images/optimized/'+rel.replace(/^images\//,'')+'/'+hash+'-'+width+'.webp';const abs=path.join(output,dest);fs.mkdirSync(path.dirname(abs),{recursive:true});if(!fs.existsSync(abs))await sharp(bytes,{failOn:'warning'}).rotate().resize({width,withoutEnlargement:true}).webp({quality:86,effort:5}).toFile(abs);variants.push({width,src:dest});}
+  for(const width of widths){const dest='images/optimized/'+rel+'/'+hash+'-'+width+'.webp';const abs=path.join(output,dest);fs.mkdirSync(path.dirname(abs),{recursive:true});if(!fs.existsSync(abs))await sharp(bytes,{failOn:'warning'}).rotate().resize({width,withoutEnlargement:true}).webp({quality:86,effort:5}).toFile(abs);variants.push({width,src:dest});}
   const fallback=variants.find(v=>v.width>=960)||variants.at(-1);imageMap['/'+rel]={src:fallback.src,srcset:variants.map(v=>v.src+' '+v.width+'w').join(', '),full:variants.at(-1).src,width:orientedWidth,height:orientedHeight,inputSha256:crypto.createHash('sha256').update(bytes).digest('hex')};originalBytes+=bytes.length;fallbackBytes+=fs.statSync(path.join(output,fallback.src)).size;
  }
  for(const file of files){const $=load(fs.readFileSync(file,'utf8'));$('img').each((i,e)=>{const el=$(e),src=el.attr('src');if(!src)return;const url=new URL(src,origin+'/');if(url.origin!==origin)return;const item=imageMap[url.pathname];if(!item)return;el.attr('src',item.src).attr('srcset',item.srcset).attr('sizes','(max-width: 900px) calc(100vw - 48px), 50vw').attr('width',item.width).attr('height',item.height).attr('data-full-src',item.full);});
   const hero=$('main img').first();if(hero.length&&!hero.closest('.native-social-grid').length)hero.attr('fetchpriority','high').attr('loading','eager');
   const image=$('main img').first().attr('data-full-src')||'images/stiltz-of-florida-logo.png';for(const key of ['og:image','twitter:image'])$('<meta>').attr(key.startsWith('og:')?'property':'name',key).attr('content',origin+'/'+image.replace(/^\//,'')).appendTo('head');
-  fs.writeFileSync(file,$.html());
+  fs.writeFileSync(file,$.html());$.close();
  }
  navigation=navigation.replace('image.src = images[index];','setProductionImage(image, images[index]);').replace('expanded.src = image.currentSrc || image.src;','expanded.src = image.dataset.fullSrc || image.currentSrc || image.src;');
  navigation=navigation.replace('  const overlay = document.createElement(\'div\');',"  const previousFocus = document.activeElement;\n  const oldOverflow = document.body.style.overflow;\n  document.body.style.overflow = 'hidden';\n  const overlay = document.createElement('div');");
@@ -76,9 +77,10 @@ export async function remediateSite(output){
  console.log(JSON.stringify({optimizedImages:Object.keys(imageMap).length,originalBytes,defaultDerivativeBytes:fallbackBytes}));
 }
 export async function verifySite(output){
- const sharp=require('sharp'),{load}=require('cheerio');const titles=new Set(),descriptions=new Set(),docs=new Map();
+ const sharp=require('sharp');const titles=new Set(),descriptions=new Set(),docs=new Map();
  for(const f of walk(output).filter(f=>f.endsWith('index.html'))){const $=load(fs.readFileSync(f,'utf8'));const route='/'+path.relative(output,f).replaceAll(path.sep,'/').replace(/index\.html$/,'');docs.set(route,$);const title=$('title').text(),description=$('meta[name="description"]').attr('content');if(titles.has(title)||descriptions.has(description))throw Error('Duplicate metadata '+route);titles.add(title);descriptions.add(description);if($('h1').length!==1||!$('meta[property="og:image"]').attr('content'))throw Error('Incomplete metadata '+route);}
- for(const [route,$] of docs){for(const e of $('a[href],img[src]').toArray()){const value=$(e).attr(e.tagName==='a'?'href':'src');if(!value||/^(?:tel:|mailto:|data:|javascript:)/.test(value))continue;const u=new URL(value,origin+'/');if(u.origin!==origin)continue;let file=path.join(output,decodeURIComponent(u.pathname));if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');if(!fs.existsSync(file))throw Error('Missing local target '+route+' '+value);if(u.hash&&docs.has(u.pathname)){const id=decodeURIComponent(u.hash.slice(1));if(!docs.get(u.pathname)('[id],[name]').toArray().some(t=>t.attribs.id===id||t.attribs.name===id))throw Error('Broken section link '+route+' '+value);}}}
+ for(const [route,$] of docs){for(const e of $('a[href],img[src]').toArray()){const value=$(e).attr(e.localName==='a'?'href':'src');if(!value||/^(?:tel:|mailto:|data:|javascript:)/.test(value))continue;const u=new URL(value,origin+'/');if(u.origin!==origin)continue;let file=path.join(output,decodeURIComponent(u.pathname));if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');if(!fs.existsSync(file))throw Error('Missing local target '+route+' '+value);if(u.hash&&docs.has(u.pathname)){const id=decodeURIComponent(u.hash.slice(1));if(!docs.get(u.pathname)('[id],[name]').toArray().some(t=>t.getAttribute('id')===id||t.getAttribute('name')===id))throw Error('Broken section link '+route+' '+value);}}}
+ for(const $ of docs.values())$.close();
  for(const f of walk(output).filter(f=>/\.(png|jpe?g|webp)$/i.test(f)))await sharp(f,{failOn:'warning'}).raw().toBuffer();
  console.log('PASS static production quality gate: metadata, local links, fragments and complete image decoding');
 }
