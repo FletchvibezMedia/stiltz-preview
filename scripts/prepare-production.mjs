@@ -1,4 +1,3 @@
-import crypto from 'node:crypto';
 import {remediateSite} from './remediate-site.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -275,7 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
   fs.writeFileSync(navigationFile, navigation);
 }
 
-const buildStamp = crypto.createHash('sha256').update(fs.readFileSync(path.join(output,'static-navigation.js'))).update(fs.readFileSync('scripts/remediate-site.mjs')).digest('hex').slice(0,12);
+const buildStamp = Date.now().toString();
 const routes = [];
 for (const file of walk(output).filter((file) => file.endsWith('index.html'))) {
   const relative = path.relative(output, file).split(path.sep).join('/');
