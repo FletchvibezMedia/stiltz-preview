@@ -32,7 +32,7 @@ export async function remediateSite(output){
    $('.variant-hero img').attr('src','images/models/trio-alta-thru-car/client-install-01-clean.png').attr('alt','Trio Alta Thru-Car installed at a finished Florida landing');
    $('.variant-media img').each((i,e)=>{for(const n of ['01','02'])if(($(e).attr('src')||'').includes('/client-install-'+n+'.jpg'))$(e).attr('src','images/models/trio-alta-thru-car/client-install-'+n+'-clean.png');});
   }
-  if(route==='/compare/')$('img[src*="thru-car-main-clean"]').attr('src','images/models/trio-alta-thru-car/client-install-01.jpg').attr('alt','Trio Alta Thru-Car installed at a finished Florida landing');
+  if(route==='/compare/')$('img[src*="thru-car-main-clean"]').attr('src','images/models/trio-alta-thru-car/client-install-01-clean.png').attr('alt','Trio Alta Thru-Car installed at a finished Florida landing');
   if(route==='/trio-alta-three-story/')$('img').each((i,e)=>{const src=$(e).attr('src')||'';for(const n of ['middle-level-enclosure-glass','three-story-detail-03'])if(src.includes('/'+n+'.jpg'))$(e).attr('src',src.replace(n+'.jpg',n+'-clean.jpg'));});
   if(route==='/about-us/')$('.about-hero img').attr('src','images/team/current/heather.png').attr('alt','Heather Howden, President of Stiltz of Florida');
   if(route==='/stiltz-news/'){
