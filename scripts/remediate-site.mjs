@@ -63,6 +63,7 @@ export async function remediateSite(output){
   const image=$('main img').first().attr('data-full-src')||'images/stiltz-of-florida-logo.png';for(const key of ['og:image','twitter:image'])$('<meta>').attr(key.startsWith('og:')?'property':'name',key).attr('content',origin+'/'+image.replace(/^\//,'')).appendTo('head');
   fs.writeFileSync(file,$.html());$.close();
  }
+ navigation=navigation.replace('image.alt = `${label}, view ${index + 1}`;', 'image.alt = `${label}, view ${index + 1}`; image.setAttribute("aria-label", "Enlarge " + image.alt);');
  navigation=navigation.replace('image.src = images[index];','setProductionImage(image, images[index]);').replace('expanded.src = image.currentSrc || image.src;','expanded.src = image.dataset.fullSrc || image.currentSrc || image.src;');
  navigation=navigation.replace('  const overlay = document.createElement(\'div\');',"  const previousFocus = document.activeElement;\n  const oldOverflow = document.body.style.overflow;\n  document.body.style.overflow = 'hidden';\n  const overlay = document.createElement('div');");
  navigation=navigation.replace('    overlay.remove();',"    overlay.remove();\n    document.body.style.overflow = oldOverflow;\n    if (previousFocus?.isConnected) previousFocus.focus({preventScroll:true});");
