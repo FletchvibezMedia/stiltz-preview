@@ -4,7 +4,7 @@ const root=path.resolve(process.argv[2]||'_site');
 const server=http.createServer((req,res)=>{
  const url=new URL(req.url,'http://localhost');let file=path.join(root,url.pathname.endsWith('/')?url.pathname+'index.html':url.pathname);
  if(!file.startsWith(root+'/')||!fs.existsSync(file)){res.writeHead(404).end();return;}
- const type={'.html':'text/html','.css':'text/css','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2'}[path.extname(file)];
+ const type={'.html':'text/html','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2'}[path.extname(file)];
  if(type)res.setHeader('Content-Type',type);fs.createReadStream(file).pipe(res);
 });
 (async()=>{

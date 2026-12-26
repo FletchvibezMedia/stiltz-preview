@@ -5,7 +5,7 @@ const http = require('node:http');
 const assert = require('node:assert/strict');
 const root = path.resolve(process.argv[2] || '_site');
 const routes = ['stiltz-duo-alta-new-model','stiltz-trio-alta-new-model','stiltz-duo-classic','stiltz-duo-vista','stiltz-duo-thru-car','stiltz-trio-alta-thru-car','trio-alta-three-story','testimonials','stiltz-news','gallery-of-installs-florida','build-down-installations','landing-installations','custom-colors','compare','meet-the-team'];
-const types = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'};
+const types = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
 const server = http.createServer((req,res) => {
   let name = decodeURIComponent(new URL(req.url,'http://localhost').pathname);
   if (name.endsWith('/')) name += 'index.html';
@@ -82,7 +82,7 @@ const failures=[];
       assert.equal(await bill.count(),1,'Bill card missing or duplicated');
       const photo=bill.locator('img');
       assert.equal(await photo.count(),1,'Bill photo missing');
-      assert(await photo.evaluate(async i=>{i.loading='eager';try{await i.decode();return i.naturalWidth===1152 && i.naturalHeight===1536;}catch{return false;}}),'Bill uploaded photo failed to load');
+      assert(await photo.evaluate(async i=>{i.loading='eager';try{await i.decode();return i.naturalWidth>0 && Math.abs(i.naturalWidth/i.naturalHeight-.75)<.002 && i.getAttribute('width')==='1152' && i.getAttribute('height')==='1536';}catch{return false;}}),'Bill uploaded photo failed to load with its original proportions');
       await bill.screenshot({path:`layout-checks/bill-${width}.png`});
      }
      if(route==='compare') {

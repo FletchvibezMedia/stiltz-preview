@@ -15,7 +15,7 @@ export function createPublicHandler({catalog,seed}){
    return new Response(request.method==='HEAD'?null:object.body,{headers:{'Content-Type':object.httpMetadata.contentType,'X-Content-Type-Options':'nosniff','Cache-Control':'public, max-age=31536000, immutable'}});
   }
   if(path==='/sitemap.xml'){
-   const original=await env.ASSETS.fetch(request);const xml=(await original.text()).replace('</urlset>',publishedPosts(doc).map(p=>'<url><loc>https://stiltzofflorida.com/blog/'+p.slug+'/</loc><lastmod>'+p.date+'</lastmod></url>').join('')+'</urlset>');return new Response(request.method==='HEAD'?null:xml,{headers:{'Content-Type':'application/xml','Cache-Control':'no-store'}});
+   const original=await env.ASSETS.fetch(request);const xml=(await original.text()).replace('</urlset>',(publishedPosts(doc).length?'<url><loc>https://stiltzofflorida.com/blog/</loc></url>':'')+publishedPosts(doc).map(p=>'<url><loc>https://stiltzofflorida.com/blog/'+p.slug+'/</loc><lastmod>'+p.date+'</lastmod></url>').join('')+'</urlset>');return new Response(request.method==='HEAD'?null:xml,{headers:{'Content-Type':'application/xml','Cache-Control':'no-store'}});
   }
   const slug=path.match(/^\/blog\/([a-z0-9-]+)\/$/)?.[1];
   if(slug&&!publishedPosts(doc).some(p=>p.slug===slug))return new Response('This article is not available.',{status:404,headers:{'X-Robots-Tag':'noindex','Content-Type':'text/plain'}});

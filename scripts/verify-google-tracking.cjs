@@ -20,7 +20,7 @@ for(const file of pages){
     if(url.hostname===host){
      let file=path.join(root,decodeURIComponent(url.pathname.endsWith('/')?url.pathname+'index.html':url.pathname));
      if(!file.startsWith(root+'/')||!fs.existsSync(file)){await route.fulfill({status:404,body:''});return;}
-     const type={'.html':'text/html','.css':'text/css','.js':'application/javascript','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.json':'application/json'}[path.extname(file)]||'application/octet-stream';
+     const type={'.html':'text/html','.css':'text/css','.js':'application/javascript','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.json':'application/json'}[path.extname(file)]||'application/octet-stream';
      await route.fulfill({path:file,contentType:type});return;
     }
     if(/(^|\.)google-analytics\.com$/.test(url.hostname)){

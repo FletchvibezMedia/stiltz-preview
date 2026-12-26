@@ -55,6 +55,10 @@
           });
           const result = await response.json().catch(() => null);
           if (!response.ok || result?.ok !== true) throw new Error('Delivery not confirmed');
+          // Count only a server-accepted request; never include customer details.
+          if (['stiltzofflorida.com','www.stiltzofflorida.com'].includes(location.hostname) && typeof window.gtag === 'function') {
+            window.gtag('event','generate_lead',{send_to:'G-Q469LDTQQQ',form_id:'consultation',page_path:location.pathname});
+          }
           form.reset(); status.setAttribute('role', 'status'); status.dataset.state = 'success';
           status.textContent = 'Thank you — your request has been sent. Our Stiltz of Florida team will contact you soon.';
         } catch {

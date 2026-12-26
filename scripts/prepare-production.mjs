@@ -1,3 +1,5 @@
+import crypto from 'node:crypto';
+import {remediateSite} from './remediate-site.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {annotateContent} from '../cms/catalog-builder.mjs';
@@ -273,7 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
   fs.writeFileSync(navigationFile, navigation);
 }
 
-const buildStamp = Date.now().toString();
+const buildStamp = crypto.createHash('sha256').update(fs.readFileSync(path.join(output,'static-navigation.js'))).update(fs.readFileSync('scripts/remediate-site.mjs')).digest('hex').slice(0,12);
 const routes = [];
 for (const file of walk(output).filter((file) => file.endsWith('index.html'))) {
   const relative = path.relative(output, file).split(path.sep).join('/');
@@ -382,7 +384,7 @@ for (const file of walk(output).filter((file) => file.endsWith('index.html'))) {
     html = html.replace('Create consultation email', 'Submit');
     html = html.replace('Your completed request opens as a ready-to-send email addressed directly to Heather, with the details below included.', 'Submit your request here and our Stiltz of Florida team will contact you.');
     html = html.replace('</form>', '<p class="consultation-form-status" role="status" aria-live="polite" tabindex="-1" hidden></p></form>');
-    html = html.replace('</head>', '<link rel="stylesheet" href="consultation-form.css?v=turnstile-form-v2">\n<script src="consultation-form.js?v=turnstile-form-v2" defer></script>\n</head>');
+    html = html.replace('</head>', '<link rel="stylesheet" href="consultation-form.css?v=turnstile-form-v2">\n<script src="consultation-form.js?v=accepted-lead-v3" defer></script>\n</head>');
   }
   if (route === '/') {
     const testimonials = fs.readFileSync(path.join(source, 'testimonials/index.html'), 'utf8');
@@ -460,5 +462,6 @@ const notFoundHtml = [
 fs.writeFileSync(path.join(output, '404.html'), installGoogleTagManager(notFoundHtml));
 fs.writeFileSync(path.join(output, 'CNAME'), 'stiltzofflorida.com\n');
 fs.writeFileSync(path.join(output, '.nojekyll'), '');
+await remediateSite(output);
 console.log(JSON.stringify({ output, pages: routes.length }, null, 2));
 
